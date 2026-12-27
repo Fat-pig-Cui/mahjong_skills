@@ -6,16 +6,16 @@ import path from 'node:path';
 import {parseArgs} from 'node:util';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const runtime = path.join(root, '.cache', 'replay-editor');
+const runtime = path.join(root, '.cache', 'replay_editor');
 
 async function loadRuntime() {
     try {
         return {
             core: await import(path.join(runtime, 'core', 'core.js')),
             data: await import(path.join(runtime, 'core', 'data.js')),
-            short: await import(path.join(runtime, 'core', 'shortFunction.js')),
-            tiles: await import(path.join(runtime, 'core', 'exportedUtils.js')),
-            fan: await import(path.join(runtime, 'core', 'calcFan.js')),
+            short: await import(path.join(runtime, 'core', 'short_function.js')),
+            tiles: await import(path.join(runtime, 'core', 'exported_utils.js')),
+            fan: await import(path.join(runtime, 'core', 'calc_fan.js')),
         };
     } catch (error) {
         throw new Error('runtime missing; run `node scripts/build_replay_editor.mjs` first', {cause: error});

@@ -227,8 +227,8 @@ class DocumentTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "references/topics").mkdir(parents=True)
-            target = root / "references/topics/04-scoring.md"
-            source = (ROOT / "references/topics/04-scoring.md").read_text()
+            target = root / "references/topics/04_scoring.md"
+            source = (ROOT / "references/topics/04_scoring.md").read_text()
             target.write_text(source.replace("700 / 400", "800 / 400", 1))
             with self.assertRaises(ValueError):
                 validate.check_score_table(root)
@@ -236,17 +236,17 @@ class DocumentTests(unittest.TestCase):
     def test_last_tile_kan_boundary_is_documented(self):
         """2026-11-03 ruling: no kan after the final drawable tile has been drawn."""
         topics = ROOT / "references/topics"
-        edge = (topics / "07-edge-cases.md").read_text()
+        edge = (topics / "07_edge_cases.md").read_text()
         self.assertIn("摸到的牌若已是本局最后一张可摸的牌", edge)
-        for name in ("07-edge-cases.md", "09-call-kan-rules.md", "13-sanma.md"):
+        for name in ("07_edge_cases.md", "09_call_kan_rules.md", "13_sanma.md"):
             with self.subTest(topic=name):
                 self.assertNotIn("通常牌山仅剩最后一张", (topics / name).read_text())
-        for name in ("09-call-kan-rules.md", "13-sanma.md"):
+        for name in ("09_call_kan_rules.md", "13_sanma.md"):
             with self.subTest(topic=name):
                 self.assertIn("摸到最后一张可摸的牌后", (topics / name).read_text())
-        self.assertIn("不得再开杠", (topics / "16-event-modes.md").read_text())
-        self.assertIn("摸到牌墙最后一张可摸的牌", (topics / "17-guobiao.md").read_text())
-        evidence = (ROOT / "references/evidence/user-confirmations-2026-11-03.md").read_text()
+        self.assertIn("不得再开杠", (topics / "16_event_modes.md").read_text())
+        self.assertIn("摸到牌墙最后一张可摸的牌", (topics / "17_guobiao.md").read_text())
+        evidence = (ROOT / "references/evidence/user_confirmations_2026_11_03.md").read_text()
         for scope in ("立直麻将", "赤羽之战", "国标麻将"):
             self.assertIn(scope, evidence)
 
@@ -285,7 +285,7 @@ class DocumentTests(unittest.TestCase):
     def test_outside_package_link_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            (root / "SKILL.md").write_text("---\nname: demo\ndescription: demo\n---\n[bad](../outside.md)")
+            (root / "skill.md").write_text("---\nname: demo\ndescription: demo\n---\n[bad](../outside.md)")
             with self.assertRaises(ValueError):
                 validate.check_links(root)
 
@@ -305,7 +305,7 @@ class DocumentTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             shutil.copytree(ROOT / "references/topics", root / "references/topics")
-            target = root / "references/topics/10-shanten-efficiency.md"
+            target = root / "references/topics/10_shanten_efficiency.md"
             target.write_text(target.read_text().replace("| 双碰听 | 最多4枚", "| 双碰听 | 最多8枚"))
             with self.assertRaises(ValueError):
                 validate.check_waits_and_defense(root)
@@ -314,7 +314,7 @@ class DocumentTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory) / "riichi-mahjong"
             root.mkdir()
-            shutil.copy(ROOT / "SKILL.md", root)
+            shutil.copy(ROOT / "skill.md", root)
             for path in ("references", "scripts", "third_party"):
                 shutil.copytree(ROOT / path, root / path, ignore=shutil.ignore_patterns("__pycache__"))
             result = validate.validate(root)
@@ -368,7 +368,7 @@ class InlineHandTests(unittest.TestCase):
         )
         with tempfile.TemporaryDirectory() as directory:
             root = self.copy_topics(directory)
-            target = root / "references/topics/14-guyi.md"
+            target = root / "references/topics/14_guyi.md"
             source = target.read_text()
             for old, new in mutations:
                 with self.subTest(mutation=old):
@@ -379,10 +379,10 @@ class InlineHandTests(unittest.TestCase):
 
     def test_prose_hand_edits_are_detected(self):
         mutations = (
-            ("16-event-modes.md", "`111999m1123789p1p`", "`111999m1123456p1p`"),  # unregistered
-            ("17-guobiao.md", "`1234589p245689s5z`", "`1234589p245689s6z`"),
-            ("13-sanma.md", "`19m`", "`29m`"),                                    # no 2m in sanma
-            ("14-guyi.md", "`11223344556677z`", "大七星"),                         # registered example removed
+            ("16_event_modes.md", "`111999m1123789p1p`", "`111999m1123456p1p`"),  # unregistered
+            ("17_guobiao.md", "`1234589p245689s5z`", "`1234589p245689s6z`"),
+            ("13_sanma.md", "`19m`", "`29m`"),                                    # no 2m in sanma
+            ("14_guyi.md", "`11223344556677z`", "大七星"),                         # registered example removed
         )
         with tempfile.TemporaryDirectory() as directory:
             root = self.copy_topics(directory)

@@ -211,5 +211,5 @@ kind: standard
 
 ## Reference
 
-- [役种](../topics/03-yaku-han.md)
-- [规则基线](../rules-sources.md)
+- [役种](../topics/03_yaku_han.md)
+- [规则基线](../rules_sources.md)

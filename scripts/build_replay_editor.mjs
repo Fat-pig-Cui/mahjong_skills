@@ -7,8 +7,8 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const source = path.join(root, 'third_party', 'replay-editor');
-const output = path.join(root, '.cache', 'replay-editor');
+const source = path.join(root, 'third_party', 'replay_editor');
+const output = path.join(root, '.cache', 'replay_editor');
 
 execFileSync('tsc', [
     '-p', path.join(source, 'tsconfig.json'),

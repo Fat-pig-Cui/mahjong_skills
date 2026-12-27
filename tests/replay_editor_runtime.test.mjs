@@ -10,8 +10,8 @@ const build = path.join(root, 'scripts', 'build_replay_editor.mjs');
 const cli = path.join(root, 'scripts', 'replay_editor_cli.mjs');
 
 execFileSync(node, [build], {cwd: root, stdio: 'ignore'});
-const fanSearch = await import(path.join(root, '.cache', 'replay-editor', 'core', 'fanSearch.js'));
-const tileVector = await import(path.join(root, '.cache', 'replay-editor', 'core', 'tile-vector.js'));
+const fanSearch = await import(path.join(root, '.cache', 'replay_editor', 'core', 'fan_search.js'));
+const tileVector = await import(path.join(root, '.cache', 'replay_editor', 'core', 'tile_vector.js'));
 
 function run(...args) {
     return JSON.parse(execFileSync(node, [cli, ...args], {

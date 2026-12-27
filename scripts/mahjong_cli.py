@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Small dependency-free CLI for the documented MahjongSkills checks."""
+"""Small dependency-free CLI for the documented mahjong_skills checks."""
 
 import argparse
 import json

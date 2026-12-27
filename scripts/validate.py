@@ -15,9 +15,9 @@ from mahjong_checks import (MODES, base_points, compact_tiles, flower_pig_deltas
 
 REPLAY_EDITOR_COPY = (
     "README.md", "LICENSE", "NOTICE", "tsconfig.json", "types.d.ts", "offline.ts",
-    "core/calcFan.ts", "core/calcFanChuanma.ts", "core/calcFanGuobiao.ts",
-    "core/fanSearch.ts", "core/data.ts", "core/core.ts", "core/chuanmaSettlement.ts",
-    "core/exportedUtils.ts", "core/settlement.ts", "core/tile-vector.ts",
+    "core/calc_fan.ts", "core/calc_fan_chuanma.ts", "core/calc_fan_guobiao.ts",
+    "core/fan_search.ts", "core/data.ts", "core/core.ts", "core/chuanma_settlement.ts",
+    "core/exported_utils.ts", "core/settlement.ts", "core/tile_vector.ts",
 )
 
 
@@ -47,7 +47,7 @@ def check_links(root):
         for number, line in enumerate(text.splitlines(), 1):
             if line.endswith("\t") or (line.endswith(" ") and not line.endswith("  ")):
                 raise ValueError(f"Trailing whitespace: {doc}:{number}")
-        if doc != root / "SKILL.md" and text.startswith("---\nname:"):
+        if doc != root / "skill.md" and text.startswith("---\nname:"):
             raise ValueError(f"Reference still has skill frontmatter: {doc}")
         if text.count("```") % 2:
             raise ValueError(f"Unclosed code fence: {doc}")
@@ -64,14 +64,14 @@ def check_links(root):
             targets.append(target)
             count += 1
         adjacency[doc] = targets
-    entrypoints = [p for p in documents if p.name == "SKILL.md"]
-    if entrypoints != [root / "SKILL.md"]:
-        raise ValueError("Package must have exactly one root SKILL.md")
-    text = (root / "SKILL.md").read_text()
+    entrypoints = [p for p in documents if p.name == "skill.md"]
+    if entrypoints != [root / "skill.md"]:
+        raise ValueError("Package must have exactly one root skill.md")
+    text = (root / "skill.md").read_text()
     match = re.match(r"^---\nname: ([a-z0-9-]+)\ndescription: ([^\n]+)\n---", text)
     if not match or len(match[1]) > 64 or len(match[2]) > 1024:
         raise ValueError("Invalid root skill frontmatter")
-    seen, pending = set(), [root / "SKILL.md"]
+    seen, pending = set(), [root / "skill.md"]
     while pending:
         doc = pending.pop()
         if doc in seen:
@@ -133,19 +133,19 @@ def named_table(text, name):
     return rows[1:]
 
 
-INLINE_TOPICS = {"13-sanma.md": 3, "14-guyi.md": 4, "15-room-options.md": 4,
-                 "16-event-modes.md": 4, "17-guobiao.md": 4}
+INLINE_TOPICS = {"13_sanma.md": 3, "14_guyi.md": 4, "15_room_options.md": 4,
+                 "16_event_modes.md": 4, "17_guobiao.md": 4}
 # Prose examples longer than one group: notation -> (topic, asserted kinds, fixed melds, waits).
 # A leading "!" asserts the structure must not hold.
 INLINE_HANDS = {
-    "11m22p33s11225566z": ("14-guyi.md", ("chiitoitsu", "five-categories"), (), None),
-    "333444555m789p66s": ("14-guyi.md", ("sanrenkou", "isshoku-sanjun"), (), None),
-    "11223344556677z": ("14-guyi.md", ("daichisei",), (), None),
-    "111999m1123789p1p": ("16-event-modes.md", ("all-groups-terminal", "missing-suit"), (), None),
-    "1111m223344556p6p": ("16-event-modes.md", ("seven-pairs-quad", "!standard", "missing-suit"), (), None),
-    "2222334455667p7p": ("16-event-modes.md", ("seven-pairs-quad", "standard", "missing-suit"), (), None),
-    "1234589p245689s5z": ("17-guobiao.md", ("distinct",), (), None),
-    "23m456p678s11z": ("17-guobiao.md", ("five-categories",), ("555z",), "1m 4m"),
+    "11m22p33s11225566z": ("14_guyi.md", ("chiitoitsu", "five-categories"), (), None),
+    "333444555m789p66s": ("14_guyi.md", ("sanrenkou", "isshoku-sanjun"), (), None),
+    "11223344556677z": ("14_guyi.md", ("daichisei",), (), None),
+    "111999m1123789p1p": ("16_event_modes.md", ("all-groups-terminal", "missing-suit"), (), None),
+    "1111m223344556p6p": ("16_event_modes.md", ("seven-pairs-quad", "!standard", "missing-suit"), (), None),
+    "2222334455667p7p": ("16_event_modes.md", ("seven-pairs-quad", "standard", "missing-suit"), (), None),
+    "1234589p245689s5z": ("17_guobiao.md", ("distinct",), (), None),
+    "23m456p678s11z": ("17_guobiao.md", ("five-categories",), ("555z",), "1m 4m"),
 }
 GUYI_EXAMPLE_KINDS = {
     "燕返": ("standard",), "杠振": ("standard",), "十二落抬": ("standard",),
@@ -202,8 +202,8 @@ def check_inline_hands(root):
     """Parse every tile span in topics 13-17; longer spans must carry an asserted structure."""
     topics = root / "references/topics"
     table_hands = set()
-    count = check_guyi_examples((topics / "14-guyi.md").read_text())
-    for row in named_table((topics / "14-guyi.md").read_text(), "guyi-examples"):
+    count = check_guyi_examples((topics / "14_guyi.md").read_text())
+    for row in named_table((topics / "14_guyi.md").read_text(), "guyi-examples"):
         table_hands.add(row[1].strip("`"))
     seen = set()
     for name, players in INLINE_TOPICS.items():
@@ -213,7 +213,7 @@ def check_inline_hands(root):
                 parsed = compact_tiles(span, players)
             except ValueError as error:
                 raise ValueError(f"{name}: tile span {span}: {error}") from error
-            if len(parsed) <= 4 or (name == "14-guyi.md" and span in table_hands):
+            if len(parsed) <= 4 or (name == "14_guyi.md" and span in table_hands):
                 continue
             entry = INLINE_HANDS.get(span)
             if not entry or entry[0] != name:
@@ -227,7 +227,7 @@ def check_inline_hands(root):
 
 
 def check_score_table(root):
-    text = (root / "references/topics/04-scoring.md").read_text()
+    text = (root / "references/topics/04_scoring.md").read_text()
     count = 0
     for row in table_rows(text):
         match = re.fullmatch(r"(\d+)符(\d+)番", row[0])
@@ -252,7 +252,7 @@ def check_score_table(root):
 
 
 def check_settlements(root):
-    cases = json.loads((root / "references/examples/settlement-cases.json").read_text())["cases"]
+    cases = json.loads((root / "references/examples/settlement_cases.json").read_text())["cases"]
     text = (root / "references/examples/scoring.md").read_text()
     if not cases or len({c["id"] for c in cases}) != len(cases):
         raise ValueError("Missing/duplicate settlement IDs")
@@ -287,7 +287,7 @@ def check_settlements(root):
 
 
 def documented_judge(root):
-    text = (root / "references/topics/08-match-rules.md").read_text()
+    text = (root / "references/topics/08_match_rules.md").read_text()
     code = re.search(r"```python\n(.*?)\n```", text, re.S)
     if not code:
         raise ValueError("No documented end-condition function")
@@ -368,7 +368,7 @@ def check_fourth_kans(root):
 
 
 def check_waits_and_defense(root):
-    text = (root / "references/topics/10-shanten-efficiency.md").read_text()
+    text = (root / "references/topics/10_shanten_efficiency.md").read_text()
     # Upper bounds derive from the copies already held in a single waiting shape.
     upper = {"两面听": 2 * 4, "双碰听": 2 * (4 - 2), "嵌张听": 4,
              "边张听": 4, "单骑听": 4 - 1}
@@ -380,7 +380,7 @@ def check_waits_and_defense(root):
             found.add(row[0])
     if found != set(upper):
         raise ValueError("Waiting-shape table incomplete")
-    defense = named_table((root / "references/topics/11-defense-danger.md").read_text(), "defense")
+    defense = named_table((root / "references/topics/11_defense_danger.md").read_text(), "defense")
     four_man = tiles("4m")[0]
     for pair_text, wait_text, furiten, possible in defense:
         pair = tiles(pair_text)
@@ -394,7 +394,7 @@ def check_waits_and_defense(root):
 
 def check_evidence(root):
     from extract_config import PINNED_SHA256, PINNED_VERSION, SELECTED
-    evidence = json.loads((root / "references/evidence/config-excerpt-2026-10-07.json").read_text())
+    evidence = json.loads((root / "references/evidence/config_excerpt_2026_10_07.json").read_text())
     if evidence["sha256"] != PINNED_SHA256 or evidence["resource_version"] != PINNED_VERSION:
         raise ValueError("Historical excerpt identity differs from pinned resource")
     count = 0
@@ -414,7 +414,7 @@ def check_evidence(root):
 
 
 def check_chuanma_fixture(root):
-    fixture = json.loads((root / "references/examples/chuanma-draw-2026-11.json").read_text())
+    fixture = json.loads((root / "references/examples/chuanma_draw_2026_11.json").read_text())
     cases = fixture.get("cases", [])
     if fixture.get("schema") != "chuanma-draw-fixture/v1" or not cases:
         raise ValueError("Invalid Chuanma draw fixture")
@@ -427,7 +427,7 @@ def check_chuanma_fixture(root):
 
 
 def check_versioned_rule_fixtures(root):
-    fixture = json.loads((root / "references/examples/versioned-rule-fixtures-2026-11.json").read_text())
+    fixture = json.loads((root / "references/examples/versioned_rule_fixtures_2026_11.json").read_text())
     if fixture.get("schema") != "mahjongskills-rule-fixtures/v1":
         raise ValueError("Invalid versioned rule fixture schema")
     expected_profiles = {"guyi", "activity", "guobiao"}
@@ -443,7 +443,7 @@ def check_versioned_rule_fixtures(root):
 
 def check_replay_editor_copy(root):
     """Check that the vendored executable rule source is complete enough to build."""
-    source = root / "third_party/replay-editor"
+    source = root / "third_party/replay_editor"
     missing = [relative for relative in REPLAY_EDITOR_COPY if not (source / relative).is_file()]
     if missing:
         raise ValueError(f"Incomplete replay-editor copy: {missing}")

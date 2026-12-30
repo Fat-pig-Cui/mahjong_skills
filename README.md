@@ -25,8 +25,7 @@
 | [scripts/validate.py](scripts/validate.py) | 本地格式、链接、牌例、计分与流程检查 |
 | [scripts/extract_config.py](scripts/extract_config.py) | 获取或读取公开配置，按结构提取规则证据 |
 | [scripts/mahjong_cli.py](scripts/mahjong_cli.py) | 无第三方依赖的牌例、计分、结算和赤羽花猪检查 CLI |
-| [scripts/replay_editor_cli.mjs](scripts/replay_editor_cli.mjs) | 调用移植算法副本的古役／活动／赤羽／国标算番 CLI |
-| [third_party/replay_editor](third_party/replay_editor/README.md) | MIT 授权的离线 replay-editor 算法副本，过渡依赖，保留来源与修复记录 |
+| [scripts/replay_editor_cli.mjs](scripts/replay_editor_cli.mjs) | 调用父仓库 `majsoul_replay_builder` 构建产物的古役／活动／赤羽／国标算番 CLI |
 | [references/capability_matrix.md](references/capability_matrix.md) | 脚本能力、文档级检查和未实现边界 |
 | [references/dedup_todo.md](references/dedup_todo.md) | 重复实现与去重待办；以 `majsoul_replay_builder` 为唯一核心 |
 | [AGENTS.md](AGENTS.md) | 维护规则、示例牌型表示约定与验证命令 |
@@ -41,7 +40,7 @@ python3 -m unittest discover -s tests
 python3 scripts/mahjong_cli.py --help
 ```
 
-古役、活动、赤羽和国标的可执行算番副本需要 Node.js 20+ 与 TypeScript 编译器。先构建到被 Git 忽略的 `.cache/`，再调用 CLI：
+古役、活动、赤羽和国标的可执行算番入口需要 Node.js 20+，并使用父仓库 `majsoul_replay_builder` 的 TypeScript 构建器。默认从同一 `third_party/` 目录解析父仓库，也可通过 `MAJSOUL_REPLAY_BUILDER_ROOT` 指定检出位置。生成物写入父仓库被 Git 忽略的 `tools/.generated/`，再调用 CLI：
 
 ```sh
 node scripts/build_replay_editor.mjs
@@ -50,6 +49,6 @@ node scripts/replay_editor_cli.mjs --mode guyi --hand '22334455667788p' --zimo
 node scripts/replay_editor_cli.mjs --mode activity --detail-rule '{"wanxiangxiuluo_mode":true}' --hand 'bd123456m234678p5z' --zimo
 ```
 
-Python 校验证明文档与所覆盖实例内部一致；Node 副本测试证明移植算法在固定合成输入下可执行。两者都不能单独证明服务器当期裁定。终局、第四杠与复杂包牌均已由用户确认经过实际验证，当前段位基线验证无未闭环项；可选规则的实战证据边界仍见验证完成记录。
+Python 校验证明文档与所覆盖实例内部一致；Node 测试证明父仓库 canonical runtime 在固定合成输入下可执行。两者都不能单独证明服务器当期裁定。终局、第四杠与复杂包牌均已由用户确认经过实际验证，当前段位基线验证无未闭环项；可选规则的实战证据边界仍见验证完成记录。
 
 维护步骤、目录迁移与配置复现命令见 [维护约定](references/maintenance.md)。

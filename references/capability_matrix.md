@@ -13,7 +13,7 @@
 | 终局判断 | 文档级实现 | `references/topics/08_match_rules.md` | 校验器会执行文档中的 `judge()`，不读取实时客户端状态 |
 | 第四杠行动时序 | 文档级实现 | `references/examples/gameplay.md` | 验证固定事件序列，不模拟完整牌局 |
 | 立直效率、筋、壁、防守 | 部分实现 | `references/topics/10_shanten_efficiency.md`至`12_strategy_placement.md` | 主题提供规则和示例；脚本只核对有限的受入上限与防守表 |
-| 古役、历史活动、国标完整判番 | 已移植算法副本 | `third_party/replay_editor/core/calc_fan*.ts`、`scripts/replay_editor_cli.mjs` | 使用 MIT 授权的离线 replay_editor 算法副本（过渡依赖，待去重至 `majsoul_replay_builder` 唯一核心，见 [去重待办](dedup_todo.md)）；支持固定输入的可执行算番，但仍不等于当前服务器复核；强夺之战（54）与宝牌双刃（55）已有客户端配置和规则文档，但尚未接入算法副本 |
+| 古役、历史活动、国标完整判番 | 复用父仓库构建产物 | `scripts/replay_editor_cli.mjs`、`majsoul_replay_builder/tools/.generated/replay_editor/` | 通过 `MAJSOUL_REPLAY_BUILDER_ROOT` 或默认兄弟子模块路径调用唯一规则核心；支持固定输入的可执行算番，但仍不等于当前服务器复核；强夺之战（54）与宝牌双刃（55）已有客户端配置和规则文档，但尚未接入算法核心 |
 | 当前服务器／客户端裁定 | 未实现 | — | 需要带版本的实战牌谱或客户端复现；离线测试不能证明此项 |
 | 赤羽花猪流局支付 | 已修复并有回归夹具 | 关联 `majsoul_replay_builder` 的 `calcFlowerPigDeltas()` | 修复全员未听时被外层条件跳过的问题；当前项目保留规则和夹具，关联项目负责运行时实现 |
 
@@ -31,4 +31,4 @@ node scripts/replay_editor_cli.mjs --mode guobiao --hand '1112345678999p1p'
 ```
 
 命令输出 JSON，错误返回码为 2。`hand`、`score`、`payments` 和 `flower-pig` 都只调用本仓库已有的确定性检查；它们不会联网，也不会声称完成平台判定。
-Node CLI 输出固定输入下的番种 ID、番值和符数；`--detail-rule` 可传活动规则开关。它依赖 Node.js 20+ 与 `tsc`，运行前必须先构建 `.cache/replay_editor`。
+Node CLI 输出固定输入下的番种 ID、番值和符数；`--detail-rule` 可传活动规则开关。它依赖 Node.js 20+，运行前必须先构建父仓库 `tools/.generated/replay_editor/`。

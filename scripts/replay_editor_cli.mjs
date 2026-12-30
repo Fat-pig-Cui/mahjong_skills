@@ -4,9 +4,10 @@
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 import {parseArgs} from 'node:util';
+import {ensureRuntime, runtimeRoot} from './replay_editor_runtime.mjs';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const runtime = path.join(root, '.cache', 'replay_editor');
+ensureRuntime({stdio: 'ignore'});
+const runtime = runtimeRoot;
 
 async function loadRuntime() {
     try {
@@ -18,7 +19,7 @@ async function loadRuntime() {
             fan: await import(path.join(runtime, 'core', 'calc_fan.js')),
         };
     } catch (error) {
-        throw new Error('runtime missing; run `node scripts/build_replay_editor.mjs` first', {cause: error});
+        throw new Error('canonical runtime missing; run `node scripts/build_replay_editor.mjs` first', {cause: error});
     }
 }
 

@@ -30,7 +30,7 @@ npm test -- --test-name-pattern='赤羽|flower'
 
 当前项目的 `references/examples/chuanma_draw_2026_11.json` 是同一规则边界的独立、可读夹具；它只验证花猪转账矩阵和收支守恒，不声称完成服务器验证。
 
-`third_party/replay_editor/` 是历史遗留的 MIT 授权离线算番源码副本，仅作为当前脚本的过渡依赖，最终以 `majsoul_replay_builder` 为唯一核心；保留 `LICENSE`、`NOTICE`、来源说明和已知问题记录，重复项与迁移顺序见 [去重待办](dedup_todo.md)。修改副本时先运行 `tsc -p third_party/replay_editor/tsconfig.json --noEmit`，再运行 `node scripts/build_replay_editor.mjs` 和 `node scripts/replay_editor_cli.mjs ...` 的固定案例；生成物只放在被忽略的 `.cache/`，不提交转译 JS。示例牌型表示约定维护在仓库根目录的维护规则文档中。
+可执行算番统一由父仓库 `majsoul_replay_builder` 提供。运行 `node scripts/build_replay_editor.mjs` 会调用父仓库的 `tools/build_replay_runtime.mjs`，输出写入父仓库被忽略的 `tools/.generated/replay_editor/`。需要不同检出位置时设置 `MAJSOUL_REPLAY_BUILDER_ROOT`，不能复制第二份规则源码。历史问题与修复记录保留在 [replay-editor 问题记录](evidence/replay_editor_known_rule_issues.md)。示例牌型表示约定维护在仓库根目录的维护规则文档中。
 
 校验器检查唯一技能入口、包内链接与锚点、参考材料可达性、牌例牌数和牌形、第13至17主题内联牌例、符番支付表、结算守恒、终局实例、第四杠事件序列、受入上限、筋／壁搭子关系及历史证据摘录。牌形检查只验证所标明的必要结构，不是完整判役引擎；平台边界见待验证清单。测试还包含无效牌、非法符番、损坏的二进制和文档改错后必须失败的案例。脚本能力边界统一见 [能力矩阵](capability_matrix.md)。
 

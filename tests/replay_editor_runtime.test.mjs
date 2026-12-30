@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {ensureRuntime, runtimeRoot} from '../scripts/replay_editor_runtime.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const node = process.execPath;
@@ -10,8 +11,9 @@ const build = path.join(root, 'scripts', 'build_replay_editor.mjs');
 const cli = path.join(root, 'scripts', 'replay_editor_cli.mjs');
 
 execFileSync(node, [build], {cwd: root, stdio: 'ignore'});
-const fanSearch = await import(path.join(root, '.cache', 'replay_editor', 'core', 'fan_search.js'));
-const tileVector = await import(path.join(root, '.cache', 'replay_editor', 'core', 'tile_vector.js'));
+ensureRuntime();
+const fanSearch = await import(path.join(runtimeRoot, 'core', 'fan_search.js'));
+const tileVector = await import(path.join(runtimeRoot, 'core', 'tile_vector.js'));
 
 function run(...args) {
     return JSON.parse(execFileSync(node, [cli, ...args], {

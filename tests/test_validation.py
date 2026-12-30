@@ -214,7 +214,7 @@ class DocumentTests(unittest.TestCase):
         self.assertEqual(result["fourth_kan_cases"], 11)
         self.assertEqual(result["chuanma_draw_cases"], 2)
         self.assertEqual(result["versioned_rule_cases"], 5)
-        self.assertEqual(result["replay_editor_modules"], len(validate.REPLAY_EDITOR_COPY))
+        self.assertEqual(result["replay_builder_reference"], 1)
 
     def test_threshold_tie_and_extension(self):
         judge = validate.documented_judge(ROOT)

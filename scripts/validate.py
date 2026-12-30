@@ -13,14 +13,6 @@ from mahjong_checks import (MODES, base_points, compact_tiles, flower_pig_deltas
                             noten, parse_meld, round100, settlement, tiles, validate_hand, waits)
 
 
-REPLAY_EDITOR_COPY = (
-    "README.md", "LICENSE", "NOTICE", "tsconfig.json", "types.d.ts", "offline.ts",
-    "core/calc_fan.ts", "core/calc_fan_chuanma.ts", "core/calc_fan_guobiao.ts",
-    "core/fan_search.ts", "core/data.ts", "core/core.ts", "core/chuanma_settlement.ts",
-    "core/exported_utils.ts", "core/settlement.ts", "core/tile_vector.ts",
-)
-
-
 def markdown_files(root):
     return sorted(p for p in root.rglob("*.md")
                   if not any(part.startswith(".") for part in p.relative_to(root).parts))
@@ -441,17 +433,17 @@ def check_versioned_rule_fixtures(root):
     return len(cases)
 
 
-def check_replay_editor_copy(root):
-    """Check that the vendored executable rule source is complete enough to build."""
-    source = root / "third_party/replay_editor"
-    missing = [relative for relative in REPLAY_EDITOR_COPY if not (source / relative).is_file()]
-    if missing:
-        raise ValueError(f"Incomplete replay-editor copy: {missing}")
-    readme = (source / "README.md").read_text()
-    notice = (source / "NOTICE").read_text()
-    if "MIT" not in readme or "MIT" not in notice or "Fat-pig-Cui" not in notice:
-        raise ValueError("Replay-editor copy is missing provenance/license notice")
-    return len(REPLAY_EDITOR_COPY)
+def check_replay_builder_reference(root):
+    """Ensure executable rule work is delegated to the canonical parent submodule."""
+    cli = (root / "scripts/replay_editor_cli.mjs").read_text()
+    runtime = (root / "scripts/replay_editor_runtime.mjs").read_text()
+    if "MAJSOUL_REPLAY_BUILDER_ROOT" not in runtime or "build_replay_runtime.mjs" not in runtime:
+        raise ValueError("Replay CLI does not resolve the canonical majsoul_replay_builder runtime")
+    if "replay_editor_runtime.mjs" not in cli:
+        raise ValueError("Replay CLI does not use the canonical runtime resolver")
+    if (root / "third_party/replay_editor").exists():
+        raise ValueError("Historical replay-editor source copy still exists")
+    return 1
 
 
 def validate(root):
@@ -464,7 +456,7 @@ def validate(root):
             "evidence_rows": check_evidence(root),
             "chuanma_draw_cases": check_chuanma_fixture(root),
             "versioned_rule_cases": check_versioned_rule_fixtures(root),
-            "replay_editor_modules": check_replay_editor_copy(root)}
+            "replay_builder_reference": check_replay_builder_reference(root)}
 
 
 def main():

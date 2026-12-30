@@ -29,7 +29,9 @@
 | [扩展规则证据索引](replay_editor_rules_sources.md) | 原README覆盖清单、活动公开配置、国标平台与实现差异 |
 | [和牌牌例](examples/hands.md)、[计分实例](examples/scoring.md)、[流程示例](examples/gameplay.md) | 有具体输入和可核对结果的示例 |
 | [赤羽流局夹具](examples/chuanma_draw_2026_11.json) | 全员未听、多名花猪和已和牌排除的转账预期 |
-| [replay-editor 算法副本](evidence/replay_editor_copy_2026_11.md) | 古役、活动、赤羽和国标的可执行源码副本及离线验收 |
+| [replay-editor 问题记录](evidence/replay_editor_known_rule_issues.md) | 历史问题、修复状态与父仓库回归入口 |
+| [去重记录](dedup_todo.md) | 规则核心迁移结果与轻量校验边界 |
+| [历史算法副本迁移记录](evidence/replay_editor_copy_2026_11.md) | 旧副本的来源、范围和迁移结果 |
 | [扩展规则版本夹具](examples/versioned_rule_fixtures_2026_11.json) | 古役、活动和国标的版本化结构案例 |
 | [验证状态](pending_verification.md) | 当前验证状态与已完成结论 |
 | [能力矩阵](capability_matrix.md) | 脚本能力、CLI和未实现边界 |

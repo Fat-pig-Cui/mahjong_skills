@@ -5,7 +5,7 @@
 本仓库是麻将规则文档、离线校验脚本和命令行工具的规则研究包，默认雀魂四人段位场，并分别维护三麻、古役、房规、活动场与编辑器国标模式。
 
 - 唯一核心为父仓库的 `third_party/majsoul_replay_builder`；本仓库不维护第二套完整规则引擎。
-- 本仓库的 `third_party/replay_editor/` 是历史迁移的过渡副本，只供现有 `scripts/replay_editor_cli.mjs` 与测试使用，去重安排见 [去重待办](references/dedup_todo.md)。
+- 可执行规则核心统一使用父仓库的 `third_party/majsoul_replay_builder`；`scripts/replay_editor_cli.mjs` 和运行时测试通过 `MAJSOUL_REPLAY_BUILDER_ROOT` 或默认兄弟子模块路径加载其构建产物。
 - 规则文档与证据边界以 `skill.md`、`references/` 和 `references/pending_verification.md` 为准。
 
 ## 命名与路径
@@ -38,7 +38,7 @@ node scripts/build_replay_editor.mjs
 node --test tests/replay_editor_runtime.test.mjs
 ```
 
-3. Python 脚本需兼容 Python 3.9 及以上版本；Node 脚本需可离线构建，生成物只放在 `.cache/`，不提交。
+3. Python 脚本需兼容 Python 3.9 及以上版本；Node 脚本需可离线构建，生成物只放在父仓库被忽略的 `tools/.generated/`，不提交。
 
 ## 证据措辞
 

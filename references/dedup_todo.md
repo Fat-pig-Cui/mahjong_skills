@@ -1,19 +1,23 @@
-# 重复实现与去重待办
+# 规则核心去重记录与剩余边界
 
-目标：以父仓库的 `third_party/majsoul_replay_builder` 作为唯一规则核心，本仓库逐步只保留规则文档、证据、轻量校验和查询。
+目标是让 `third_party/majsoul_replay_builder` 成为唯一的规则核心，同时保留本仓库面向文档和证据的轻量校验。
 
-## 当前重复项
+## 已完成
 
-| 重复项 | 现状 | 目标 |
-| --- | --- | --- |
-| `third_party/replay_editor/` 源码副本 | 历史移植的 TypeScript 算番、结算与规则源码，与 `majsoul_replay_builder/src/core/` 同源但文件名、修复进度和接口已分叉 | 迁移 `replay_editor_cli.mjs` 和运行时测试直接调用 `majsoul_replay_builder` 的构建产物，删除本仓库副本；迁移前只作为过渡依赖 |
-| `scripts/replay_editor_cli.mjs`、`scripts/build_replay_editor.mjs` | 仅为本仓库副本服务的构建与算番 CLI | 改为调用 `majsoul_replay_builder` 的导出 API 或父仓库转换器，复用统一构建与测试 |
-| `scripts/mahjong_checks.py`、`scripts/riichi_combination_check.py`、`scripts/mahjong_cli.py` | 文档实例用到的牌形、听牌、符番、结算和组合检查 | 保留必要的文档自检；通用规则、判役与结算逐步由 `majsoul_replay_builder` 校验，避免与 TypeScript 核心产生第二套口径 |
-| 规则说明与构造器文档 | 本仓库主题正文与 `majsoul_replay_builder/docs/` 对计分、活动场、古役、国标等有重叠描述 | 本仓库保留面向规则解释与证据的正文；构造器侧重编写 API 和实现边界，冲突处注明来源并同步 |
-| 测试数据与回归用例 | Python 实例、`mahjong_checks` 用例与构造器 `tools/tests/` 的合成回归存在同类场景 | 共享的规则边界优先用子模块测试覆盖；本仓库只保留文档实例和面向证据的独立夹具 |
+| 项目 | 完成结果 |
+| --- | --- |
+| `third_party/replay_editor/` 源码副本 | 已移除。历史问题记录迁移到 [replay-editor 问题记录](evidence/replay_editor_known_rule_issues.md)，规则源码只从父仓库构建产物加载。 |
+| `scripts/replay_editor_cli.mjs`、`scripts/build_replay_editor.mjs` | 已改为调用父仓库 `tools/build_replay_runtime.mjs`。默认解析同级 `majsoul_replay_builder`，也可用 `MAJSOUL_REPLAY_BUILDER_ROOT` 指定位置。 |
+| 运行时回归 | `tests/replay_editor_runtime.test.mjs` 直接导入父仓库 `.generated/replay_editor/`，父仓库 `tools/tests/` 负责规则核心和川麻结算回归。 |
+
+## 保留的轻量校验
+
+- `scripts/mahjong_checks.py`、`scripts/riichi_combination_check.py` 和 `scripts/mahjong_cli.py` 继续服务文档实例、证据表和无第三方依赖的基础检查，不承担第二套完整规则核心。
+- 规则说明、证据索引和示例保留面向解释的内容，构造器文档保留 API 和实现边界。冲突时必须同步来源和验证范围。
+- Python 文档夹具与父仓库合成回归允许覆盖同一边界，但职责分别是文档一致性和规则核心验证。
 
 ## 约束
 
-- 去重前不得删除 `third_party/replay_editor/` 或改变现有 CLI 输出，以免破坏已通过校验的文档和固定案例。
-- 迁移到唯一核心时必须保留固定输入下的回归覆盖，并记录接口变化；不能只做删除。
-- 规则文档中的证据边界不因去重而扩大；离线验证仍不能替代服务器或客户端画面验证。
+- 运行 Node CLI 前必须初始化固定提交的 `third_party/majsoul_replay_builder`，缺少时给出明确错误并停止。
+- 生成运行时只能写入父仓库被忽略的 `tools/.generated/`，不得复制转译源码或提交生成物。
+- 离线回归仍不能替代服务器裁定或客户端画面验收。

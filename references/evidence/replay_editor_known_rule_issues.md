@@ -1,10 +1,10 @@
 # 计分与活动规则脚本的已知问题
 
-记录日期：2026-10-19。状态：以下JS-01至JS-12均已由用户归为JS脚本问题或逻辑局限性。JS-01 至 JS-13 均已按本文记录处理：JS-01/02/03/04/05/06/07/08/09/10/12/13 已修复，JS-11 的选择逻辑已抽出并改为排除里宝评分、同分随机。JS-12 金额语义确认为 `max(8000, 查大叫)`。用户说明来源脚本绝大部分逻辑经过实机验证，本记录补充其中具体分支的离线反例及后续裁定，不将这些合成状态的输出描述为新的实机验证。
+记录日期：2026-10-19。状态：以下 JS-01 至 JS-12 均已由用户归为 JS 脚本问题或逻辑局限性。JS-01 至 JS-13 均已按本文记录处理：JS-01/02/03/04/05/06/07/08/09/10/12/13 已修复，JS-11 的选择逻辑已抽出并改为排除里宝评分、同分随机。JS-12 金额语义确认为 `max(8000, 查大叫)`。多人听牌与听牌者为花猪的荒牌组合已由父仓库 `tools/tests/chuanma_draw.test.mjs` 覆盖。用户说明来源脚本绝大部分逻辑经过实机验证，本记录补充其中具体分支的离线反例及后续裁定，不将这些合成状态的输出描述为新的实机验证。
 
-本文最初记录在被 Git 忽略的转译目录 `tools/.generated/replay_editor/core/`，2026-11-03 迁入本目录并改为链接 TypeScript 源码，内容未改动，只更新了状态说明和链接。编号沿用 “JS-” 前缀，指当时核对的转译 JS；修复时应修改本目录的 TypeScript 源码，再由 `npm run build --prefix tools` 重新生成。
+本文最初记录在被 Git 忽略的转译目录 `tools/.generated/replay_editor/core/`，随后迁入技能包作为历史证据。当前规则实现统一来自父仓库 `majsoul_replay_builder`，编号沿用“JS-”前缀，指当时核对的转译 JS。
 
-特征化回归测试位于 `tools/tests/known-rule-issues.test.mjs`：它固定当前（含缺陷）输出，注释写明修复后应为；规则修复提交必须同步更新断言。JS-11 的候选评分/顺序由 `wildcard-selection.test.mjs` 单独覆盖。
+特征化回归测试位于父仓库 `majsoul_replay_builder/tools/tests/known_rule_issues.test.mjs`；川麻荒牌组合回归位于父仓库 `tools/tests/chuanma_draw.test.mjs`。JS-11 的候选评分/顺序由父仓库 `wildcard_selection.test.mjs` 单独覆盖。
 
 修复状态（2026-11-04）：
 
@@ -21,7 +21,7 @@
 | JS-04 | 已修复（2026-11-04）：`chuanma_gangs.not_over` 改为逐笔数组，暗杠/补杠保留全部付款人；退杠台账完整。特征化测试覆盖 |
 | JS-10 | 已修复（2026-11-04）：三听一未的默认罚符由 1000 改为 3000，未听者付 3000、三位听牌者各收 1000；不再产生小数。特征化测试和台账测试覆盖 |
 | JS-12 | 已修复（2026-11-04）：`calcFlowerPigDeltas()` 已接入 `huangpai()` 和结算台账；金额语义经使用者裁定为 `max(8000, 查大叫)`；全员未听、听牌混合路径均有 golden 覆盖，`chuanma-draw.test.mjs` 增加高查大叫点数用例 |
-| JS-13 | 已修复（2026-11-04）：把 `calcFanChuanma()` 的 `ret` 移到 `updateRet` 之前；golden `chuanma-ting-draw` 覆盖单人听牌流局。多人听牌、听牌者同时为花猪仍需补场景 |
+| JS-13 | 已修复（2026-11-04）：把 `calcFanChuanma()` 的 `ret` 移到 `updateRet` 之前；父仓库 `chuanma_draw.test.mjs` 覆盖单人听牌、多人听牌及听牌者同时为花猪的荒牌流局 |
 | JS-11 | 已修复（2026-11-04）：新增 `core/wildcard.ts`，候选评分排除里宝 id33，候选顺序用种子 Fisher–Yates 随机化；新增 `wildcard-selection.test.mjs` 直接覆盖评分和顺序 |
 
 ## 问题索引
@@ -30,19 +30,19 @@ JS-01至JS-06沿用首轮六项编号；JS-07至JS-12来自后续“剩余差异
 
 | 编号 | 问题 | 实现位置 | 主要影响 |
 |:---:|:---:|:---:|:---:|
-| JS-01 | 国士分支未检查古役开关便计石上三年 | [calc_fan.ts](core/calc_fan.ts)，`normalCalc → specialCalc` | 默认段位场误加一倍役满 |
-| JS-02 | 三麻无自摸损的取整及庄家付款字段错误 | [hule_one_player.ts](core/hule_one_player.ts)，`calcPoint` 及自摸付款循环 | 实际收入、付款字段与总额不一致 |
-| JS-03 | 三麻无自摸损没有作用于包牌部分 | [hule_one_player.ts](core/hule_one_player.ts)，自摸包牌分支 | 责任者少付北家补偿部分 |
-| JS-04 | 赤羽暗杠／摸入牌补杠的付款记录被覆盖 | [core.ts](core/core.ts)，`zimingpai` | 少收杠分，并丢失后续退杠所需台账 |
-| JS-05 | 咏唱最长连续段扫描跳过牌张 | [utils.ts](core/utils.ts)，`updateShoumoqie` | 连续张数与奖励番少计 |
-| JS-06 | 百搭代表牌未加入完整牌张计数 | [calc_fan.ts](core/calc_fan.ts)，百搭枚举循环及 `cnt2` | 至少会漏计代表牌的宝牌 |
-| JS-07 | 大车轮、大竹林、大数邻未检查门清 | [calc_fan.ts](core/calc_fan.ts)，古役全牌计数分支 | 副露形误计自然役满 |
-| JS-08 | 国标九莲把副露形计入 | [calc_fan.ts](core/calc_fan.ts)，`calcFanGuobiao`九莲分支 | 非九面听的副露形误加88番 |
-| JS-09 | 风纪卡庄家门清荣和条件相反 | [calc_fan.ts](core/calc_fan.ts)，函数入口 | 未立直者被允许、已立直者被拒绝 |
-| JS-10 | 四麻三听一未的罚符缺省值错误 | [misc.ts](core/misc.ts)，`get_fafu` | 未听者少付，并产生小数点数 |
-| JS-11 | 百搭候选选择纳入里宝且同分不随机 | [calc_fan.ts](core/calc_fan.ts)，百搭枚举与`updateRet` | 选择流程不符合规则，属于逻辑局限性 |
-| JS-12 | 赤羽花猪支付 | [core.ts](core/core.ts)，`huangpai` | 全员未听跳过花猪，未筛除花猪付款对象 |
-| JS-13 | 川麻查大叫在 `ret` 初始化前调用 `updateRet` | [calc_fan.ts](core/calc_fan.ts)，`calcFanChuanma` 入口 | 有人听牌的川麻荒牌流局直接抛出异常 |
+| JS-01 | 国士分支未检查古役开关便计石上三年 | `calc_fan.ts`，`normalCalc → specialCalc` | 默认段位场误加一倍役满 |
+| JS-02 | 三麻无自摸损的取整及庄家付款字段错误 | `hule_one_player.ts`，`calcPoint` 及自摸付款循环 | 实际收入、付款字段与总额不一致 |
+| JS-03 | 三麻无自摸损没有作用于包牌部分 | `hule_one_player.ts`，自摸包牌分支 | 责任者少付北家补偿部分 |
+| JS-04 | 赤羽暗杠／摸入牌补杠的付款记录被覆盖 | `core.ts`，`zimingpai` | 少收杠分，并丢失后续退杠所需台账 |
+| JS-05 | 咏唱最长连续段扫描跳过牌张 | `utils.ts`，`updateShoumoqie` | 连续张数与奖励番少计 |
+| JS-06 | 百搭代表牌未加入完整牌张计数 | `calc_fan.ts`，百搭枚举循环及 `cnt2` | 至少会漏计代表牌的宝牌 |
+| JS-07 | 大车轮、大竹林、大数邻未检查门清 | `calc_fan.ts`，古役全牌计数分支 | 副露形误计自然役满 |
+| JS-08 | 国标九莲把副露形计入 | `calc_fan.ts`，`calcFanGuobiao`九莲分支 | 非九面听的副露形误加88番 |
+| JS-09 | 风纪卡庄家门清荣和条件相反 | `calc_fan.ts`，函数入口 | 未立直者被允许、已立直者被拒绝 |
+| JS-10 | 四麻三听一未的罚符缺省值错误 | `misc.ts`，`get_fafu` | 未听者少付，并产生小数点数 |
+| JS-11 | 百搭候选选择纳入里宝且同分不随机 | `calc_fan.ts`，百搭枚举与`updateRet` | 选择流程不符合规则，属于逻辑局限性 |
+| JS-12 | 赤羽花猪支付 | `core.ts`，`huangpai` | 全员未听跳过花猪，未筛除花猪付款对象 |
+| JS-13 | 川麻查大叫在 `ret` 初始化前调用 `updateRet` | `calc_fan.ts`，`calcFanChuanma` 入口 | 有人听牌的川麻荒牌流局直接抛出异常 |
 
 ## JS-01：未开启古役时误计石上三年
 
@@ -114,7 +114,7 @@ $$
 | 暗杠 | `[6000,-2000,-2000,-2000]` | `[2000,0,0,-2000]` |
 | 用摸入牌补杠 | `[3000,-1000,-1000,-1000]` | `[1000,0,0,-1000]` |
 
-原因：`zimingpai` 对每名付款人反复赋值 `chuanma_gangs.not_over = {from,to,val}`，只保留最后一笔；[activity_function.ts](core/activity_function.ts) 的 `calcGangPoint` 随后也只结算并归档这一笔。影响不仅是即时点数，还包括荒牌流局时的逐笔退杠。
+原因：`zimingpai` 对每名付款人反复赋值 `chuanma_gangs.not_over = {from,to,val}`，只保留最后一笔；`activity_function.ts` 的 `calcGangPoint` 随后也只结算并归档这一笔。影响不仅是即时点数，还包括荒牌流局时的逐笔退杠。
 
 修复应保留本次杠的全部付款明细，并维持“先等抢杠响应，通过后才收款”的时序。验收需覆盖已有玩家退出、抢补杠取消收费、用原手牌补杠不收费，以及之后的退杠。
 
@@ -209,7 +209,7 @@ f4acc6d 之后，`huangpai()` 还会为花猪支付对每个未和牌玩家无�
 
 修复方向：让查大叫分支的 `updateRet` 比较并写入分支内的 `ret`，例如把闭包改为接收目标对象，或把外层 `ret` 的声明移到函数开头。验收应覆盖单人听牌、多人听牌、听牌者同时为花猪，以及多面听取最大点数，并对照 `huangpai()` 的逐家 `delta_scores`。
 
-**修复记录（2026-11-04）：** 已把 `calcFanChuanma()` 的外层 `ret` 初始化移到 `updateRet` 之前，并让查大叫分支复用该对象（`calc_fan.ts:1004-1023`）。新增合成 golden 场景 `tests/fixtures/replay-golden/chuanma-ting-draw.js`：seat 1 起手 `1112223334445p`，四家定缺万后摸切至荒牌流局。修复后该场景正常产出 `RecordNoTile`，逐家 `delta_scores` 为 `[-8000, 24000, -8000, -8000]`，并成为长期回归基线。该场景只覆盖单人听牌；多人听牌和听牌者为花猪的组合仍需后续补测。
+**修复记录（2026-11-04）：** 已把 `calcFanChuanma()` 的外层 `ret` 初始化移到 `updateRet` 之前，并让查大叫分支复用该对象（`calc_fan.ts:1004-1023`）。新增合成 golden 场景 `tests/fixtures/replay-golden/chuanma-ting-draw.js`：seat 1 起手 `1112223334445p`，四家定缺万后摸切至荒牌流局。父仓库 `tools/tests/chuanma_draw.test.mjs` 现已覆盖单人听牌、多人听牌以及听牌者同时为花猪的组合，并验证逐家 `delta_scores` 与收支守恒。
 
 ## 后续讨论中已撤回或保留的项目
 

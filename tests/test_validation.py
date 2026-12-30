@@ -316,7 +316,9 @@ class DocumentTests(unittest.TestCase):
             root.mkdir()
             shutil.copy(ROOT / "skill.md", root)
             for path in ("references", "scripts", "third_party"):
-                shutil.copytree(ROOT / path, root / path, ignore=shutil.ignore_patterns("__pycache__"))
+                source = ROOT / path
+                if source.exists():
+                    shutil.copytree(source, root / path, ignore=shutil.ignore_patterns("__pycache__"))
             result = validate.validate(root)
             self.assertEqual(result["match_cases"], 22)
             self.assertEqual(result["fourth_kan_cases"], 11)
